@@ -1,14 +1,11 @@
-use std::process::Stdio;
 
 use bincode::{Decode, Encode, config};
 use tokio::io::AsyncWriteExt;
-use tokio::process::Command;
 use tokio::{
     fs,
     io::{AsyncBufReadExt, BufReader},
     net::TcpStream,
 };
-use uuid::Uuid;
 
 #[derive(Encode, Decode, Debug)]
 enum MessageType {
@@ -25,49 +22,6 @@ struct Message {
 
 #[tokio::main]
 async fn main() {
-    let id = Uuid::new_v4();
-    let name = format!("executor-{}", id);
-    let cidfile = format!("temp/{}.cid", id);
-
-    let mut child = Command::new("docker")
-        .args([
-            "run",
-            "--name",
-            &name,
-            "--cidfile",
-            &cidfile,
-            "--read-only",
-            "--rm",
-            "-p",
-            "8000:8000",
-            "--tmpfs",
-            "/tmp:rw,nosuid,nodev,noexec,size=128m",
-            "--memory",
-            "256m",
-            "--pids-limit",
-            "64",
-            "--cpus",
-            "0.5",
-            "--cap-drop",
-            "ALL",
-            "--security-opt",
-            "no-new-privileges",
-            "executor-rust",
-        ])
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .expect("Failed to spawn child");
-
-    let stdout = child.stdout.take().expect("No stdout");
-    let mut reader = BufReader::new(stdout);
-
-    let mut first_line = String::new();
-    reader
-        .read_line(&mut first_line)
-        .await
-        .expect("Failed to read log");
 
     let mut stream = TcpStream::connect("127.0.0.1:8000")
         .await
@@ -79,7 +33,7 @@ async fn main() {
 
     let message = Message {
         message_type: MessageType::Execution,
-        language: "javascript".to_string(),
+        language: "rust".to_string(),
         code,
     };
 
@@ -104,22 +58,4 @@ async fn main() {
     while let Some(line) = reader.next_line().await.unwrap() {
         println!("{line}");
     }
-
-    let mut stop_child = Command::new("docker")
-        .args(["stop", &name])
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .expect("Failed to stop container");
-
-    let stdout = stop_child.stdout.take().expect("No stdout");
-    let mut reader = BufReader::new(stdout);
-
-    let mut first_line = String::new();
-    reader
-        .read_line(&mut first_line)
-        .await
-        .expect("Failed to read log");
-
-    fs::remove_file(cidfile).await.expect("Failed to remove cid file");
 }
