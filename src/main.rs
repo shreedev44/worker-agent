@@ -52,7 +52,7 @@ async fn main() {
             "ALL",
             "--security-opt",
             "no-new-privileges",
-            "executor-rust",
+            "executor-js",
         ])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -73,7 +73,7 @@ async fn main() {
         .await
         .expect("Failed to establish connection to port 8000");
 
-    let code = fs::read_to_string("temp/main.rs")
+    let code = fs::read_to_string("temp/script.js")
         .await
         .expect("Failed to read file");
 
