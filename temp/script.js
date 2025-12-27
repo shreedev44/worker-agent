@@ -1,6 +1,6 @@
 // const {exec} = require("child_process");
 
-// exec("../home/executor", (error, stdout, stderr) => {
+// exec("touch /tmp/hello.txt", (error, stdout, stderr) => {
 //     if (error) {
 //         console.log("error: ", error);
 //     } else if (stdout) {
@@ -9,10 +9,11 @@
 //         console.log("stderr: ", stderr);
 //     }
 // })
-// setTimeout(() => console.log("done"), 5000)
 
-console.log("hello there")
+// setTimeout(() => console.log("done"), 5000)
 
 // for (let i = 1; i <= 10; i++) {
 //     setTimeout(() => console.log(i), i * 1000);
 // }
+
+// console.log("hello")
